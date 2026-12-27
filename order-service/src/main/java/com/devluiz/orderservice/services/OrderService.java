@@ -19,7 +19,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.awt.*;
 import java.time.Instant;
 
 @Service
@@ -56,7 +55,6 @@ public class OrderService {
     public OrderDTO insert(OrderRequest request, CurrentUser user) {
         Order order = new Order();
         order.setClientId(user.id());
-        order.setMoment(Instant.now());
         order.setMoment(Instant.now());
         order.setStatus(OrderStatus.WAITING_PAYMENT);
 
