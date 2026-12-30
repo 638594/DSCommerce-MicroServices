@@ -10,7 +10,6 @@ import com.devluiz.orderservice.entities.OrderStatus;
 import com.devluiz.orderservice.messaging.OrderEventPublisher;
 import com.devluiz.orderservice.repositories.OrderRepository;
 import com.devluiz.orderservice.security.CurrentUser;
-import com.devluiz.orderservice.services.exceptions.ForbiddenException;
 import com.devluiz.orderservice.services.exceptions.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +19,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.Optional;
 
 @Service
 public class OrderService {
@@ -42,12 +42,14 @@ public class OrderService {
 
     @Transactional(readOnly = true)
     public OrderDTO findById(Long id, CurrentUser user) {
-        Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Pedido não encontrado: " + id));
+        Optional<Order> result = user.admin()
+                ? orderRepository.findById(id)
+                : orderRepository.findByIdAndClientId(id, user.id());
 
-        if (!user.admin() && !order.getClientId().equals(user.id())){
-            throw new ForbiddenException("Acesso negado: este pedido pertence a outro cliente.");
-        }
+        Order order = result
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido nao encontrado: " + id));
+
+
         return new OrderDTO(order);
     }
 
