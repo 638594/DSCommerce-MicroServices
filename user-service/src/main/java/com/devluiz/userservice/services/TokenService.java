@@ -39,12 +39,11 @@ public class TokenService {
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer("user-service")                       // quem emitiu
-                .subject(user.getEmail())                     // de quem é o token
+                // O "sub" é o ID, que nunca muda. O e-mail pode mudar um dia.
+                .subject(user.getId().toString())                     // de quem é o token
                 .issuedAt(now)                                // quando foi emitido
                 .expiresAt(now.plusSeconds(expirationSeconds))// quando expira
-                // Os outros serviços vão usar o userId para saber QUEM fez a requisição,
-                // sem precisar consultar o banco de usuários
-                .claim("userId", user.getId())
+                .claim("email", user.getEmail())
                 .claim("roles", roles(user))
                 .build();
 

@@ -8,13 +8,17 @@ import java.util.List;
 public record CurrentUser(Long id, boolean admin) {
 
     public static CurrentUser from(Jwt jwt) {
-        Number userId = jwt.getClaim("userId");
-        // Token válido, mas sem userId, não serve para nada aqui: 401
-        if (userId == null) {
-            throw new BadCredentialsException("Token sem userId");
+        // O id do usuário está no "sub" (subject), o campo padrão do JWT para dizer DE QUEM é o token.
+        // Ele chega como texto ("1"), então é convertido para Long.
+        Long userId;
+        try {
+            userId = Long.valueOf(jwt.getSubject());
+        } catch (NumberFormatException e) {
+            //Ex: Um token antigo, emitido antes desta mudança, com o email no "sub": 401
+            throw new BadCredentialsException("Token com identificador de usuário inválido.");
         }
         List<String> roles = jwt.getClaimAsStringList("roles");
         boolean admin = roles != null && roles.contains("ROLE_ADMIN");
-        return new CurrentUser(userId.longValue(), admin);
+        return new CurrentUser(userId, admin);
     }
 }

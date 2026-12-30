@@ -21,10 +21,10 @@ public class UserController {
 
     /*
      * @AuthenticationPrincipal Jwt: o Spring já conferiu o token e entrega o conteúdo dele.
-     * jwt.getSubject() é o email que o TokenService colocou no campo "sub".
+     * jwt.getSubject() é o id que o TokenService colocou no campo "sub".
      */
     @GetMapping("/me")
     public ResponseEntity<UserDTO> me(@AuthenticationPrincipal Jwt jwt) {
-        return ResponseEntity.ok(userService.findMe(jwt.getSubject()));
+        return ResponseEntity.ok(userService.findMe(Long.valueOf(jwt.getSubject())));
     }
 }

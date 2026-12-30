@@ -40,8 +40,10 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserDTO findMe(String email) {
-        return new UserDTO(findByEmail(email));
+    public UserDTO findMe(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Usuário nao encontrado."));
+        return new UserDTO(user);
     }
 
     private User findByEmail(String email) {
